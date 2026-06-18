@@ -1,0 +1,14 @@
+.venv/
+dist/
+build/
+*.spec.bak
+__pycache__/
+*.py[cod]
+config.json
+models/
+browser-profile/
+browser-profile-rai/
+config/proton-italy.conf
+*.egg-info/
+.pytest_cache/
+voice-pipeline.log

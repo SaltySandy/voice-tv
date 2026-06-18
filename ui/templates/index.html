@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stream Voice Launcher</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Segoe UI, system-ui, sans-serif;
+        background: #111827;
+        color: #f9fafb;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 960px;
+        padding: 24px;
+      }
+      h1, h2 {
+        margin: 0 0 12px;
+      }
+      section {
+        background: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        font-size: 0.9rem;
+        margin-bottom: 6px;
+        color: #d1d5db;
+      }
+      input, select, button, textarea {
+        font: inherit;
+      }
+      input, select, textarea {
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 12px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #4b5563;
+        background: #111827;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+        background: #2563eb;
+        color: white;
+      }
+      button.secondary {
+        background: #374151;
+      }
+      button.danger {
+        background: #b91c1c;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .status {
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #0f172a;
+        border: 1px solid #334155;
+        margin-bottom: 12px;
+      }
+      .channel-card {
+        border: 1px solid #374151;
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 12px;
+        background: #111827;
+      }
+      .channel-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .hint {
+        color: #9ca3af;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar" style="display:flex;gap:12px;align-items:center;margin-bottom:8px;">
+      <h1 style="margin:0;">Stream Voice Launcher</h1>
+      <a href="/admin" style="margin-left:auto;color:#93c5fd;">Admin dashboard</a>
+    </div>
+    <p class="hint">Try <strong>world cup</strong>, <strong>rai news</strong>, <strong>watch england</strong>, or <strong>volume up</strong>.</p>
+
+    <section>
+      <h2>Status</h2>
+      <div id="status" class="status">Loading...</div>
+      <div class="toolbar">
+        <button id="start-listening">Start listening</button>
+        <button id="stop-listening" class="secondary">Stop listening</button>
+        <button id="save-config">Save all changes</button>
+        <button id="reset-config" class="danger">Reset defaults</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Settings</h2>
+      <div class="row">
+        <div>
+          <label for="wake_word_model">Wake word model</label>
+          <select id="wake_word_model">
+            <option value="hey_jarvis">hey_jarvis</option>
+            <option value="hey_mycroft">hey_mycroft</option>
+            <option value="hey_rhasspy">hey_rhasspy</option>
+            <option value="alexa">alexa</option>
+          </select>
+        </div>
+        <div>
+          <label for="wake_word_threshold">Wake word sensitivity (0-1)</label>
+          <input id="wake_word_threshold" type="number" min="0" max="1" step="0.05" />
+        </div>
+        <div>
+          <label for="browser">Browser</label>
+          <select id="browser">
+            <option value="auto">Auto (Edge, then Chrome)</option>
+            <option value="edge">Microsoft Edge</option>
+            <option value="chrome">Google Chrome</option>
+          </select>
+        </div>
+        <div>
+          <label for="command_record_seconds">Command recording seconds</label>
+          <input id="command_record_seconds" type="number" min="1" max="6" step="0.5" />
+        </div>
+        <div>
+          <label for="match_threshold">Match threshold (0-100)</label>
+          <input id="match_threshold" type="number" min="0" max="100" step="1" />
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <h2 style="margin-right: auto;">Channels</h2>
+        <button id="add-channel">Add channel</button>
+      </div>
+      <div id="channels"></div>
+    </section>
+
+    <script>
+      let config = null;
+
+      async function fetchJson(url, options) {
+        const response = await fetch(url, options);
+        if (!response.ok) {
+          const text = await response.text();
+          throw new Error(text || response.statusText);
+        }
+        return response.json();
+      }
+
+      function renderStatus(snapshot) {
+        const parts = [
+          `Listening: ${snapshot.listening ? "yes" : "no"}`,
+          `State: ${snapshot.state}`,
+        ];
+        if (snapshot.last_heard) parts.push(`Heard: ${snapshot.last_heard}`);
+        if (snapshot.pending_confirmation) {
+          parts.push(`Confirm: ${snapshot.pending_confirmation}?`);
+        }
+        if (snapshot.last_match) parts.push(`Matched: ${snapshot.last_match}`);
+        if (snapshot.last_error) parts.push(`Error: ${snapshot.last_error}`);
+        document.getElementById("status").textContent = parts.join(" | ");
+      }
+
+      function renderSettings() {
+        document.getElementById("wake_word_model").value = config.wake_word_model;
+        document.getElementById("wake_word_threshold").value = config.wake_word_threshold;
+        document.getElementById("browser").value = config.browser;
+        document.getElementById("command_record_seconds").value = config.command_record_seconds;
+        document.getElementById("match_threshold").value = config.match_threshold;
+      }
+
+      function renderChannels() {
+        const container = document.getElementById("channels");
+        container.innerHTML = "";
+        config.channels.forEach((channel, index) => {
+          const card = document.createElement("div");
+          card.className = "channel-card";
+          card.innerHTML = `
+            <label>Name</label>
+            <input data-field="name" data-index="${index}" value="${channel.name || ""}" />
+            <label>URL</label>
+            <input data-field="url" data-index="${index}" value="${channel.url || ""}" />
+            <label>Aliases (comma separated)</label>
+            <input data-field="aliases" data-index="${index}" value="${(channel.aliases || []).join(", ")}" />
+            <div class="channel-actions">
+              <button data-action="test" data-index="${index}">Test fullscreen</button>
+              <button data-action="delete" data-index="${index}" class="danger">Delete</button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      function collectConfigFromForm() {
+        document.querySelectorAll("#channels input[data-field]").forEach((input) => {
+          const index = Number(input.dataset.index);
+          const field = input.dataset.field;
+          if (field === "aliases") {
+            config.channels[index].aliases = input.value
+              .split(",")
+              .map((item) => item.trim())
+              .filter(Boolean);
+          } else {
+            config.channels[index][field] = input.value.trim();
+          }
+        });
+        config.wake_word_model = document.getElementById("wake_word_model").value;
+        config.wake_word_threshold = Number(document.getElementById("wake_word_threshold").value);
+        config.browser = document.getElementById("browser").value;
+        config.command_record_seconds = Number(document.getElementById("command_record_seconds").value);
+        config.match_threshold = Number(document.getElementById("match_threshold").value);
+      }
+
+      async function refreshStatus() {
+        const snapshot = await fetchJson("/api/status");
+        renderStatus(snapshot);
+      }
+
+      async function loadConfig() {
+        config = await fetchJson("/api/config");
+        renderSettings();
+        renderChannels();
+      }
+
+      document.getElementById("save-config").addEventListener("click", async () => {
+        collectConfigFromForm();
+        await fetchJson("/api/config", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(config),
+        });
+        await refreshStatus();
+      });
+
+      document.getElementById("reset-config").addEventListener("click", async () => {
+        config = await fetchJson("/api/config/reset", { method: "POST" });
+        renderSettings();
+        renderChannels();
+      });
+
+      document.getElementById("add-channel").addEventListener("click", () => {
+        config.channels.push({ name: "New Channel", url: "https://", aliases: [] });
+        renderChannels();
+      });
+
+      document.getElementById("channels").addEventListener("click", async (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        const index = Number(button.dataset.index);
+        if (button.dataset.action === "delete") {
+          config.channels.splice(index, 1);
+          renderChannels();
+          return;
+        }
+        if (button.dataset.action === "test") {
+          collectConfigFromForm();
+          await fetchJson("/api/config", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(config),
+          });
+          await fetchJson(`/api/channels/${index}/test`, { method: "POST" });
+        }
+      });
+
+      document.getElementById("start-listening").addEventListener("click", async () => {
+        await fetchJson("/api/listening/start", { method: "POST" });
+        await refreshStatus();
+      });
+
+      document.getElementById("stop-listening").addEventListener("click", async () => {
+        await fetchJson("/api/listening/stop", { method: "POST" });
+        await refreshStatus();
+      });
+
+      loadConfig().then(refreshStatus);
+      setInterval(refreshStatus, 1500);
+    </script>
+  </body>
+</html>

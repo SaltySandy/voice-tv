@@ -1,0 +1,11 @@
+openwakeword
+vosk
+sounddevice
+numpy
+rapidfuzz
+flask
+pystray
+Pillow
+pycaw
+comtypes
+playwright

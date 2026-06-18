@@ -1,0 +1,80 @@
+{
+  "wake_word_model": "hey_jarvis",
+  "wake_word_threshold": 0.5,
+  "browser": "auto",
+  "command_record_seconds": 2.5,
+  "confirm_record_seconds": 2.0,
+  "match_threshold": 70,
+  "closest_match_threshold": 50,
+  "volume_step": 10,
+  "volume_match_threshold": 75,
+  "team_match_threshold": 78,
+  "ui_host": "127.0.0.1",
+  "ui_port": 8765,
+  "admin_token": "",
+  "command_log_max_entries": 500,
+  "admin_command_preview": 100,
+  "world_cup_coverage_url": "https://www.foxsports.com/soccer/fifa-world-cup",
+  "world_cup_schedule_url": "https://www.foxsports.com/soccer/fifa-world-cup-men/schedule",
+  "browser_profile_dir": "browser-profile",
+  "browser_profile_dir_rai": "browser-profile-rai",
+  "italy_route": {
+    "provider": "manual"
+  },
+  "volume_commands": {
+    "up": ["volume up", "turn up", "louder", "increase volume", "raise volume"],
+    "down": ["volume down", "turn down", "quieter", "lower volume", "decrease volume", "soften"],
+    "mute": ["mute", "silence", "turn off sound"],
+    "unmute": ["unmute", "turn on sound", "sound on"]
+  },
+  "channels": [
+    {
+      "name": "CNN",
+      "url": "https://www.cnn.com/videos/live",
+      "aliases": ["cnn", "see en en", "news"]
+    },
+    {
+      "name": "Twitch",
+      "url": "https://www.twitch.tv/directory/live",
+      "aliases": ["twitch", "switch"]
+    },
+    {
+      "name": "Fox Sports 1",
+      "url": "https://www.foxsports.com/live/fs1",
+      "aliases": ["fox sports 1", "fs1", "fox sports one"]
+    },
+    {
+      "name": "World Cup",
+      "url": "https://www.foxsports.com/soccer/fifa-world-cup",
+      "aliases": ["world cup", "world cup 2026", "fifa", "fifa world cup", "soccer world cup", "the world cup", "fox world cup"]
+    },
+    {
+      "name": "RAI News",
+      "url": "https://www.raiplay.it/dirette/rainews24",
+      "aliases": ["rai news", "rainews", "rainews 24", "notizie", "notizie italiane", "italian news", "rye news", "right", "write", "ray"],
+      "requires_italy_route": true,
+      "use_playwright": true
+    },
+    {
+      "name": "RAI 1",
+      "url": "https://www.raiplay.it/dirette/rai1",
+      "aliases": ["rai uno", "rai 1", "rye uno", "rye 1", "canale uno"],
+      "requires_italy_route": true,
+      "use_playwright": true
+    },
+    {
+      "name": "RAI 2",
+      "url": "https://www.raiplay.it/dirette/rai2",
+      "aliases": ["rai due", "rai 2", "rye 2", "rye due"],
+      "requires_italy_route": true,
+      "use_playwright": true
+    },
+    {
+      "name": "RAI 3",
+      "url": "https://www.raiplay.it/dirette/rai3",
+      "aliases": ["rai tre", "rai 3", "rye 3", "rye tre"],
+      "requires_italy_route": true,
+      "use_playwright": true
+    }
+  ]
+}

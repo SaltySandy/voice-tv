@@ -1,0 +1,23 @@
+test_no_phrases (__main__.TestConfirmationParsing.test_no_phrases) ... ok
+test_prompt_includes_channel_name (__main__.TestConfirmationParsing.test_prompt_includes_channel_name) ... ok
+test_trailing_yes_no (__main__.TestConfirmationParsing.test_trailing_yes_no) ... ok
+test_unclear_or_empty (__main__.TestConfirmationParsing.test_unclear_or_empty) ... ok
+test_yes_phrases (__main__.TestConfirmationParsing.test_yes_phrases) ... ok
+test_ask_channel_confirmation_no (__main__.TestVoiceListenerConfirmation.test_ask_channel_confirmation_no) ... ok
+test_ask_channel_confirmation_sets_pending_status (__main__.TestVoiceListenerConfirmation.test_ask_channel_confirmation_sets_pending_status) ... ok
+test_ask_channel_confirmation_unclear_declines (__main__.TestVoiceListenerConfirmation.test_ask_channel_confirmation_unclear_declines) ... ok
+test_ask_channel_confirmation_yes (__main__.TestVoiceListenerConfirmation.test_ask_channel_confirmation_yes) ... ok
+test_direct_match_skips_confirmation (__main__.TestVoiceListenerConfirmation.test_direct_match_skips_confirmation) ... ok
+test_fallback_accepted_launches_channel (__main__.TestVoiceListenerConfirmation.test_fallback_accepted_launches_channel) ... ok
+test_fallback_declined_does_not_launch (__main__.TestVoiceListenerConfirmation.test_fallback_declined_does_not_launch) ... ok
+test_fallback_match_calls_confirmation_with_channel (__main__.TestVoiceListenerConfirmation.test_fallback_match_calls_confirmation_with_channel) ... ok
+test_no_match_skips_confirmation (__main__.TestVoiceListenerConfirmation.test_no_match_skips_confirmation) ... ok
+test_status_snapshot_exposes_pending_confirmation (__main__.TestVoiceListenerConfirmation.test_status_snapshot_exposes_pending_confirmation) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.647s
+
+OK
+
+EXIT_CODE=0
+error=

@@ -1,0 +1,71 @@
+test_closest_match_fallback (scripts.test_voice_pipeline.TestChannelMatching.test_closest_match_fallback) ... ok
+test_direct_match_not_marked_fallback (scripts.test_voice_pipeline.TestChannelMatching.test_direct_match_not_marked_fallback) ... ok
+test_low_confidence_still_matches_with_confirmation (scripts.test_voice_pipeline.TestChannelMatching.test_low_confidence_still_matches_with_confirmation) ... ok
+test_matches_cnn (scripts.test_voice_pipeline.TestChannelMatching.test_matches_cnn) ... ok
+test_matches_rai_alias (scripts.test_voice_pipeline.TestChannelMatching.test_matches_rai_alias) ... ok
+test_phonetic_mishearings_match_rai (scripts.test_voice_pipeline.TestChannelMatching.test_phonetic_mishearings_match_rai) ... ok
+test_rejects_gibberish (scripts.test_voice_pipeline.TestChannelMatching.test_rejects_gibberish) ... ok
+test_empty_chunks (scripts.test_voice_pipeline.TestChunksToPcmBytes.test_empty_chunks) ... ok
+test_truncates_to_target (scripts.test_voice_pipeline.TestChunksToPcmBytes.test_truncates_to_target) ... ok
+test_finished_row (scripts.test_voice_pipeline.TestFoxScheduleHeuristics.test_finished_row) ... ok
+test_upcoming_row (scripts.test_voice_pipeline.TestFoxScheduleHeuristics.test_upcoming_row) ... ok
+test_show_england_game (scripts.test_voice_pipeline.TestTeamWatchParsing.test_show_england_game) ... ok
+test_watch_england (scripts.test_voice_pipeline.TestTeamWatchParsing.test_watch_england) ... ok
+test_action_queue_replaces_pending_launch (scripts.test_voice_pipeline.TestVoiceListenerThreading.test_action_queue_replaces_pending_launch) ... ok
+test_command_processing_enqueues_channel_action (scripts.test_voice_pipeline.TestVoiceListenerThreading.test_command_processing_enqueues_channel_action) ... ok
+test_listen_loop_never_calls_launch_directly (scripts.test_voice_pipeline.TestVoiceListenerThreading.test_listen_loop_never_calls_launch_directly) ... ok
+test_set_level (scripts.test_voice_pipeline.TestVolumeCommands.test_set_level) ... ok
+test_short_words_do_not_trigger_volume (scripts.test_voice_pipeline.TestVolumeCommands.test_short_words_do_not_trigger_volume) ... ok
+test_volume_up (scripts.test_voice_pipeline.TestVolumeCommands.test_volume_up) ... ok
+test_no_phrases (scripts.test_confirmation.TestConfirmationParsing.test_no_phrases) ... ok
+test_prompt_includes_channel_name (scripts.test_confirmation.TestConfirmationParsing.test_prompt_includes_channel_name) ... ok
+test_trailing_yes_no (scripts.test_confirmation.TestConfirmationParsing.test_trailing_yes_no) ... ok
+test_unclear_or_empty (scripts.test_confirmation.TestConfirmationParsing.test_unclear_or_empty) ... ok
+test_yes_phrases (scripts.test_confirmation.TestConfirmationParsing.test_yes_phrases) ... ok
+test_ask_channel_confirmation_no (scripts.test_confirmation.TestVoiceListenerConfirmation.test_ask_channel_confirmation_no) ... ok
+test_ask_channel_confirmation_sets_pending_status (scripts.test_confirmation.TestVoiceListenerConfirmation.test_ask_channel_confirmation_sets_pending_status) ... ok
+test_ask_channel_confirmation_unclear_declines (scripts.test_confirmation.TestVoiceListenerConfirmation.test_ask_channel_confirmation_unclear_declines) ... ok
+test_ask_channel_confirmation_yes (scripts.test_confirmation.TestVoiceListenerConfirmation.test_ask_channel_confirmation_yes) ... ok
+test_direct_match_skips_confirmation (scripts.test_confirmation.TestVoiceListenerConfirmation.test_direct_match_skips_confirmation) ... ok
+test_fallback_accepted_launches_channel (scripts.test_confirmation.TestVoiceListenerConfirmation.test_fallback_accepted_launches_channel) ... ok
+test_fallback_declined_does_not_launch (scripts.test_confirmation.TestVoiceListenerConfirmation.test_fallback_declined_does_not_launch) ... ok
+test_fallback_match_calls_confirmation_with_channel (scripts.test_confirmation.TestVoiceListenerConfirmation.test_fallback_match_calls_confirmation_with_channel) ... ok
+test_no_match_skips_confirmation (scripts.test_confirmation.TestVoiceListenerConfirmation.test_no_match_skips_confirmation) ... ok
+test_status_snapshot_exposes_pending_confirmation (scripts.test_confirmation.TestVoiceListenerConfirmation.test_status_snapshot_exposes_pending_confirmation) ... ok
+test_fox_close_while_team_match_running (scripts.test_window_switch.TestCloseWhileLaunching.test_fox_close_while_team_match_running) ... ok
+test_rai_close_while_navigation_running (scripts.test_window_switch.TestCloseWhileLaunching.test_rai_close_while_navigation_running) ... ok
+test_new_stream_closes_previous (scripts.test_window_switch.TestStreamExecutorSwitchAfterCloseFix.test_new_stream_closes_previous) ... ok
+test_second_job_runs_after_first_interrupted (scripts.test_window_switch.TestStreamExecutorSwitchAfterCloseFix.test_second_job_runs_after_first_interrupted) ... ok
+test_submit_from_foreign_thread_does_not_raise (scripts.test_window_switch.TestStreamExecutorSwitchAfterCloseFix.test_submit_from_foreign_thread_does_not_raise) ... ok
+test_cnn_match (scripts.test_cnn_rai_flow.TestCnnRaiMatching.test_cnn_match) ... ok
+test_rai_aliases (scripts.test_cnn_rai_flow.TestCnnRaiMatching.test_rai_aliases) ... ok
+test_rai_submitted_while_cnn_running (scripts.test_cnn_rai_flow.TestCnnThenRaiPipeline.test_rai_submitted_while_cnn_running) ... ok
+test_runs_on_worker_thread (scripts.test_cnn_rai_flow.TestStreamExecutor.test_runs_on_worker_thread) ... ok
+test_new_channel_cancels_pending_sync_job (scripts.test_cnn_rai_flow.TestStreamExecutorSwitch.test_new_channel_cancels_pending_sync_job) ... ok
+test_record_and_recent (scripts.test_command_log.TestCommandLog.test_record_and_recent) ... ok
+test_snapshot_tracks_active_stream (scripts.test_command_log.TestWindowState.test_snapshot_tracks_active_stream) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 1.794s
+
+OK
+test_team_match_logic ... ok
+
+=== validation ===
+ok match 'cnn' -> CNN
+ok match 'rai news' -> RAI News
+ok match 'rye news' -> RAI News
+ok match 'right' -> RAI News
+ok match 'ray' -> RAI News
+ok match 'write' -> RAI News
+ok match 'wrong' -> Fox Sports 1
+ok match 'then' -> RAI 3
+ok match 'the' -> Twitch
+ok rejected 'xyzzy plugh'
+WARN closest for 'wrong' is Fox Sports 1 (66.66666666666667)
+
+=== log analysis ===
+log: 56 lines in latest session
+log: no issues in latest session
+
+FAILED=0 VALIDATION_FAIL=0 LOG_FAIL=0

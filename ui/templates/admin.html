@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Dashboard · Stream Voice Launcher</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Segoe UI, system-ui, sans-serif;
+        background: #0b1220;
+        color: #f8fafc;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1100px;
+        padding: 24px;
+      }
+      a {
+        color: #93c5fd;
+      }
+      h1, h2 {
+        margin: 0 0 12px;
+      }
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .topbar nav {
+        margin-left: auto;
+        display: flex;
+        gap: 12px;
+      }
+      section {
+        background: #111827;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+      .card {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .label {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        margin-bottom: 4px;
+      }
+      .value {
+        font-size: 1.05rem;
+        word-break: break-word;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      button {
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+        background: #2563eb;
+        color: white;
+        font: inherit;
+      }
+      button.secondary {
+        background: #334155;
+      }
+      button.danger {
+        background: #b91c1c;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+      th, td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid #1e293b;
+        vertical-align: top;
+      }
+      th {
+        color: #94a3b8;
+        font-weight: 600;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        background: #1d4ed8;
+      }
+      .pill.warn { background: #92400e; }
+      .pill.bad { background: #991b1b; }
+      .pill.good { background: #166534; }
+      .hint {
+        color: #94a3b8;
+        font-size: 0.9rem;
+      }
+      .empty {
+        color: #64748b;
+        padding: 12px 0;
+      }
+      #auth-row {
+        display: none;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      #auth-row input {
+        flex: 1;
+        min-width: 180px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: inherit;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div>
+        <h1>Admin Dashboard</h1>
+        <p class="hint">Monitor voice commands, open streams, and control the launcher remotely.</p>
+      </div>
+      <nav>
+        <a href="/">Channel config</a>
+      </nav>
+    </div>
+
+    <div id="auth-row">
+      <input id="admin-token" type="password" placeholder="Admin token" />
+      <button id="save-token">Save token</button>
+    </div>
+
+    <section>
+      <h2>Live status</h2>
+      <div class="grid" id="status-grid">
+        <div class="card"><div class="label">Listening</div><div class="value" id="stat-listening">-</div></div>
+        <div class="card"><div class="label">State</div><div class="value" id="stat-state">-</div></div>
+        <div class="card"><div class="label">Last heard</div><div class="value" id="stat-heard">-</div></div>
+        <div class="card"><div class="label">Last match</div><div class="value" id="stat-match">-</div></div>
+        <div class="card"><div class="label">Pending confirm</div><div class="value" id="stat-confirm">-</div></div>
+        <div class="card"><div class="label">Last error</div><div class="value" id="stat-error">-</div></div>
+      </div>
+      <div class="toolbar" style="margin-top: 12px;">
+        <button id="start-listening">Start listening</button>
+        <button id="stop-listening" class="secondary">Stop listening</button>
+        <button id="close-streams" class="danger">Close all streams</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Open streams</h2>
+      <div id="windows-empty" class="empty">No stream windows open.</div>
+      <table id="windows-table" hidden>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Label</th>
+            <th>Detail</th>
+            <th>PID</th>
+            <th>Opened</th>
+            <th>Live</th>
+          </tr>
+        </thead>
+        <tbody id="windows-body"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <h2 style="margin-right: auto;">Voice command log</h2>
+        <button id="clear-log" class="secondary">Clear log</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Time (UTC)</th>
+            <th>Heard</th>
+            <th>Action</th>
+            <th>Outcome</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
+        <tbody id="commands-body"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Remote access</h2>
+      <p class="hint">
+        Set <code>ui_host</code> to <code>0.0.0.0</code> and an <code>admin_token</code> in config.json to reach this
+        dashboard from another device. Use the token in the header
+        <code>Authorization: Bearer YOUR_TOKEN</code> or save it above.
+      </p>
+    </section>
+
+    <script>
+      const TOKEN_KEY = "svl-admin-token";
+
+      function savedToken() {
+        return localStorage.getItem(TOKEN_KEY) || "";
+      }
+
+      function authHeaders(extra = {}) {
+        const headers = { ...extra };
+        const token = savedToken();
+        if (token) headers.Authorization = `Bearer ${token}`;
+        return headers;
+      }
+
+      async function fetchJson(url, options = {}) {
+        const response = await fetch(url, {
+          ...options,
+          headers: authHeaders(options.headers || {}),
+        });
+        if (response.status === 401) {
+          document.getElementById("auth-row").style.display = "flex";
+          throw new Error("Unauthorized. Enter the admin token.");
+        }
+        if (!response.ok) {
+          const text = await response.text();
+          throw new Error(text || response.statusText);
+        }
+        return response.json();
+      }
+
+      function outcomeClass(outcome) {
+        if (["launched", "executed", "confirmed", "queued"].includes(outcome)) return "good";
+        if (["declined", "not_found", "no_speech"].includes(outcome)) return "warn";
+        if (["error", "unrecognized"].includes(outcome)) return "bad";
+        return "";
+      }
+
+      function renderStatus(status) {
+        document.getElementById("stat-listening").textContent = status.listening ? "yes" : "no";
+        document.getElementById("stat-state").textContent = status.state || "-";
+        document.getElementById("stat-heard").textContent = status.last_heard || "-";
+        document.getElementById("stat-match").textContent = status.last_match || "-";
+        document.getElementById("stat-confirm").textContent = status.pending_confirmation || "-";
+        document.getElementById("stat-error").textContent = status.last_error || "-";
+      }
+
+      function renderWindows(windows) {
+        const table = document.getElementById("windows-table");
+        const empty = document.getElementById("windows-empty");
+        const body = document.getElementById("windows-body");
+        body.innerHTML = "";
+        if (!windows.length) {
+          table.hidden = true;
+          empty.hidden = false;
+          return;
+        }
+        empty.hidden = true;
+        table.hidden = false;
+        for (const item of windows) {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${item.kind || "-"}</td>
+            <td>${item.label || "-"}</td>
+            <td>${item.detail || "-"}</td>
+            <td>${item.pid ?? "-"}</td>
+            <td>${item.opened_at ? item.opened_at.replace("T", " ").replace("Z", "") : "-"}</td>
+            <td>${item.live === false ? "stale" : "yes"}</td>
+          `;
+          body.appendChild(row);
+        }
+      }
+
+      function renderCommands(commands) {
+        const body = document.getElementById("commands-body");
+        body.innerHTML = "";
+        const rows = [...commands].reverse();
+        if (!rows.length) {
+          body.innerHTML = `<tr><td colspan="5" class="empty">No commands logged yet.</td></tr>`;
+          return;
+        }
+        for (const item of rows) {
+          const row = document.createElement("tr");
+          const pillClass = outcomeClass(item.outcome);
+          row.innerHTML = `
+            <td>${(item.timestamp || "").replace("T", " ").replace("Z", "")}</td>
+            <td>${item.heard || "-"}</td>
+            <td>${item.action || "-"}</td>
+            <td><span class="pill ${pillClass}">${item.outcome || "-"}</span></td>
+            <td>${item.detail || "-"}</td>
+          `;
+          body.appendChild(row);
+        }
+      }
+
+      async function refreshOverview() {
+        const data = await fetchJson("/api/admin/overview");
+        renderStatus(data.status);
+        renderWindows(data.windows || []);
+        renderCommands(data.commands || []);
+      }
+
+      document.getElementById("save-token").addEventListener("click", async () => {
+        localStorage.setItem(TOKEN_KEY, document.getElementById("admin-token").value.trim());
+        await refreshOverview();
+      });
+
+      document.getElementById("start-listening").addEventListener("click", async () => {
+        await fetchJson("/api/admin/listening/start", { method: "POST" });
+        await refreshOverview();
+      });
+
+      document.getElementById("stop-listening").addEventListener("click", async () => {
+        await fetchJson("/api/admin/listening/stop", { method: "POST" });
+        await refreshOverview();
+      });
+
+      document.getElementById("close-streams").addEventListener("click", async () => {
+        await fetchJson("/api/admin/streams/close", { method: "POST" });
+        await refreshOverview();
+      });
+
+      document.getElementById("clear-log").addEventListener("click", async () => {
+        await fetchJson("/api/admin/commands/clear", { method: "POST" });
+        await refreshOverview();
+      });
+
+      document.getElementById("admin-token").value = savedToken();
+      refreshOverview().catch((error) => {
+        document.getElementById("stat-error").textContent = error.message;
+      });
+      setInterval(() => {
+        refreshOverview().catch(() => {});
+      }, 2000);
+    </script>
+  </body>
+</html>
